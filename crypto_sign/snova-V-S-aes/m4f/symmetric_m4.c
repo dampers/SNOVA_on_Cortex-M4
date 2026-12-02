@@ -1,0 +1,1 @@
+../../../common/symmetric_m4.c

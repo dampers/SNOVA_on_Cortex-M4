@@ -1,0 +1,7 @@
+build/
+*.o
+*.su
+*.rsp
+*.req
+.DS_Store
+__pycache__/
