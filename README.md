@@ -91,7 +91,28 @@ the C code (`test/test_ct_valgrind.c`) and by reading the Cortex-M4
 binaries: no division or other variable-time instruction, and the assembly
 branches only on public loop counts. The only tainted branch is the signing
 retry, which depends only on freshly sampled vinegar values that are never
-output. No statistical timing test was run on the board.
+output.
+
+A fixed-versus-random timing test in the style of
+[dudect](https://github.com/oreparaz/dudect) also ran on the board for
+SNOVA-I-K. Its binaries come from the same pqm4 build as the table above.
+The fixed and the random class differ only in the secret input. The kernel
+calls were timed with the DWT cycle counter and interrupts disabled, and
+key generation and signing with the pqm4 cycle counter. No Welch
+t-statistic exceeded the dudect threshold |t| = 4.5:
+
+| Target | Runs | Largest \|t\| |
+|---|--:|--:|
+| `smac_k` and the three SNOVA-V-K kernels | 10^6 per kernel | 0.36 |
+| Key generation | 10,000 | 1.02 |
+| Signing | 10,000 | 2.47 |
+
+For key generation and signing, the largest |t| also covers the ten
+percentile crops of dudect. A signing retry adds a whole signing attempt,
+so the signing test also covers the 9,341 runs without a retry. A test of
+this type can detect leakage but cannot prove its absence, and this test
+covers only SNOVA-I-K on one board. The test harness is not part of this
+repository.
 
 ## Layout
 
