@@ -88,7 +88,7 @@ gf16_bs32_smul_m4:
     pop     {r4-r11, pc}
 
 /*
- * Batched k-loop MAC: acc ^= sum_{i=0..count-1} scalars[i] * vecs[i]
+ * k-loop MAC with in-register accumulation: acc ^= sum_{i=0..count-1} scalars[i] * vecs[i]
  * void gf16_bs32_smac_k_m4(uint32_t acc[4], const uint8_t *scalars,
  *                          const uint32_t (*vecs)[4], uint32_t count);
  */
@@ -117,7 +117,7 @@ gf16_bs32_smac_k_m4:
     bx      lr
 
 /*
- * Two-scalar split-mask batched k-loop MAC for 5-word packed 4x40-lane blocks.
+ * Two-scalar split-mask k-loop MAC for 4x40-lane blocks packed into five vectors.
  * Low `width` lanes use s_lo[i], high (32 - width) lanes use s_hi[i].
  *
  * void gf16_bs32_smac2_<width>_k_m4(uint32_t acc[4], const uint8_t *s_lo,
@@ -291,7 +291,7 @@ GF16_BS32_SMAC2_K_FN gf16_bs32_smac2_24_k_m4, 24
 .endm
 
 /*
- * Segmented batched k-loop MAC for packed groups of blocks (l*r = 16, 20, 24).
+ * Segmented k-loop MAC for packed groups of blocks (l*r = 16, 20, 24).
  * scalars[i] = s0 | (s1 << 4) | (s2 << 8): lanes [0,a) use s0, [a,b) use s1, [b,32) use s2.
  *
  * void gf16_bs32_smacseg_<a>_<b>_k_m4(uint32_t acc[4], const uint16_t *scalars,

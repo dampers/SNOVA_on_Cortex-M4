@@ -13,9 +13,10 @@ Each public element is the scalar of a 32-lane bitsliced multiply-accumulate,
 and the secret matrix T12 and the signature are kept in bitsliced form.
 One scalar times 32 GF(16) elements costs 40 instructions (`SBFX`, `AND`,
 `EOR`), with no table and no multiplication instruction. A Thumb-2 kernel
-keeps the accumulator in registers over a batch of multiply-accumulates,
-and the signature blocks of SNOVA-V-K and SNOVA-I-S are packed so that no
-lanes stay unused.
+keeps the accumulator in registers over the k multiply-accumulates of one
+call (in-register accumulation). The signature blocks of SNOVA-V-K and
+SNOVA-I-S are packed into full 4-word bitsliced vectors (32 lanes each),
+which removes most of the unused lanes.
 
 ## Results
 
@@ -78,20 +79,21 @@ scheme directory.
 
 | Switch | Effect |
 |---|---|
-| `SNOVA_NO_BATCH` | one kernel call per multiply-accumulate instead of the batched kernel |
-| `SNOVA_NO_5W` | SNOVA-V-K: two 32-lane vectors per 40-lane block instead of five-word packing |
-| `SNOVA_NO_GW` | SNOVA-I-S: one 16-lane block per vector instead of two blocks per word |
+| `SNOVA_NO_BATCH` | one kernel call per multiply-accumulate instead of in-register accumulation |
+| `SNOVA_NO_5W` | SNOVA-V-K: two 32-lane vectors per 40-lane block instead of four blocks packed into five 4-word bitsliced vectors |
+| `SNOVA_NO_GW` | SNOVA-I-S: one 16-lane block per vector instead of two blocks per vector |
 | `SNOVA_GW_ALL` | also pack the sets with l·r = 20 and 24 (slower on the Cortex-M4) |
 
 ## Constant-time behaviour
 
 Key generation and signing contain no secret-dependent branches or memory
 addresses. This was checked with Valgrind taint tracking on a host build of
-the C code (`test/test_ct_valgrind.c`) and by reading the Cortex-M4
-binaries: no division or other variable-time instruction, and the assembly
-branches only on public loop counts. The only tainted branch is the signing
-retry, which depends only on freshly sampled vinegar values that are never
-output.
+the C code for SNOVA-I-K, III-K and V-K (`test/test_ct_valgrind.c`) and by
+reading the Cortex-M4 binaries: no division or other variable-time
+instruction, and the assembly branches only on public loop counts. The only
+tainted branch is the signing retry. The retry depends only on freshly
+sampled vinegar values, which are never output, and on the singularity of
+the resulting linear system.
 
 A fixed-versus-random timing test in the style of
 [dudect](https://github.com/oreparaz/dudect) also ran on the board for

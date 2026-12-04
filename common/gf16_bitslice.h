@@ -131,8 +131,8 @@ static inline void gf16_bs32_smul(uint32_t out[4], uint8_t scalar, const uint32_
 #endif
 }
 
-/* Batched k-loop multiply-accumulate: acc ^= sum_{i=0..count-1} scalars[i] * vecs[i] */
-/* Define SNOVA_NO_BATCH to replace the batched kernel by one single-MAC kernel call per term. */
+/* k-loop multiply-accumulate with in-register accumulation: acc ^= sum_{i=0..count-1} scalars[i] * vecs[i] */
+/* Define SNOVA_NO_BATCH to make one single-MAC kernel call per term instead (no in-register accumulation). */
 static inline void gf16_bs32_smac_k(uint32_t acc[4], const uint8_t *scalars,
                                     const uint32_t (*vecs)[4], uint32_t count) {
 #if defined(__arm__) && (defined(__ARM_ARCH_7EM__) || defined(__ARM_ARCH_7M__)) && defined(SNOVA_M4_ASM) && !defined(SNOVA_NO_BATCH)
@@ -174,7 +174,7 @@ static inline void gf16_bs32_vmac(uint32_t dst[4], const uint32_t a[4], const ui
 	dst[3] ^= p3 ^ m3;
 }
 
-/* Two-scalar split-mask batched MAC: low `width` lanes use s_lo, high lanes use s_hi */
+/* Two-scalar split-mask k-loop MAC: low `width` lanes use s_lo, high lanes use s_hi */
 static inline void gf16_bs32_smac2_k(uint32_t acc[4], const uint8_t *s_lo, const uint8_t *s_hi,
                                      const uint32_t (*vecs)[4], uint32_t mask_lo, uint32_t count) {
 #if defined(__arm__) && (defined(__ARM_ARCH_7EM__) || defined(__ARM_ARCH_7M__)) && defined(SNOVA_M4_ASM)
@@ -203,7 +203,7 @@ static inline void gf16_bs32_smac2_k(uint32_t acc[4], const uint8_t *s_lo, const
 	}
 }
 
-/* Segmented batched MAC: scalars[i] = s0 | (s1 << 4) | (s2 << 8).
+/* Segmented k-loop MAC: scalars[i] = s0 | (s1 << 4) | (s2 << 8).
  * Lanes [0,a) use s0, [a,b) use s1, [b,32) use s2 (b = 32: no s2). a and b are public. */
 static inline void gf16_bs32_smacseg_k(uint32_t acc[4], const uint16_t *scalars, const uint32_t (*vecs)[4],
                                        uint32_t count, int a, int b) {
